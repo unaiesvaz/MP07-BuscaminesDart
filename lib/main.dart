@@ -69,6 +69,10 @@ void main() {
       tablero[posX][posY] = "·";
       posicionFlags[posX][posY] = false;
       cantidadFlags += 1;
+    } else if (orden.trim() == "HELP") {
+      print("INSTRUCCIONES DE JUEGO\n[A0] -> Una letra y un numero para destapar una casilla\n[A0 flag] -> Si le añades flag, pones una bandera en la posicion seleccionada");
+    } else if (orden.trim() == "CHEAT") {
+
     } else {
         bool habiaMina = destapaCasella(tablero, posicionMinas, posX, posY, esPrimeraJugada, true, azar);
         esPrimeraJugada = false;
@@ -110,6 +114,24 @@ void main() {
 
       for (int i = 0; i < 6; i++) {
         for (int j = 0; j < 10; j++) {
+          fila += tablero[i][j];
+        }
+        print(letras[i] + fila);
+        fila = "";
+      }
+  }
+
+  void printarTableroCheat(List<List<String>> tablero, List<List<bool>> posicionMinas) {
+      String fila = "";
+      List<String> letras = ['A','B','C','D','E','F'];
+
+      print(" 0123456789");
+
+      for (int i = 0; i < 6; i++) {
+        for (int j = 0; j < 10; j++) {
+          if (posicionMinas[i][j] == true) {
+            // ESTABA POR AQUI 
+          }
           fila += tablero[i][j];
         }
         print(letras[i] + fila);
