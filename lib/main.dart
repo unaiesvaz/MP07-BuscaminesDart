@@ -44,10 +44,16 @@ void main() {
 
   bool gameEnded = false;
   bool esPrimeraJugada = true;
+  bool mostrarTrampas = false;
   int cantidadFlags = 8;
+  int tirades = 0;
 
   while (!gameEnded) {
-    printarTablero(tablero, cantidadFlags);
+    if (mostrarTrampas) {
+      printarTableroCheat(tablero, posicionMinas);
+    } else {
+      printarTablero(tablero, cantidadFlags);
+    }
     stdout.write('Escriu una comanda: ');
     String? comanda = stdin.readLineSync();
 
@@ -62,7 +68,7 @@ void main() {
       print("INSTRUCCIONES DE JUEGO\n[A0] -> Una letra y un numero para destapar una casilla\n[A0 flag] -> Si le añades flag, pones una bandera en la posicion seleccionada");
       continue;
     } else if (orden == "CHEAT" || orden == "TRAMPES") {
-      printarTableroCheat(tablero, posicionMinas);
+      mostrarTrampas = !mostrarTrampas;
       continue;
     }
 
@@ -106,8 +112,34 @@ void main() {
         stdout.writeln('No pots posar una bandera en una casella descoberta.');
       }
     } else {
-      bool habiaMina = destapaCasella(tablero, posicionMinas, posX, posY, esPrimeraJugada, true, azar,);
-      esPrimeraJugada = false;
+        tirades++;
+        bool habiaMina = false;
+
+        if (tablero[posX][posY] == '#') {
+          tablero[posX][posY] = '·';
+          posicionFlags[posX][posY] = false;
+          cantidadFlags++;
+
+          if (posicionMinas[posX][posY]) {
+            if (esPrimeraJugada) {
+              mouBomba(posicionMinas, tablero, posX, posY, azar);
+            } else {
+              habiaMina = true;
+            }
+          } else {
+            for (int cambioFila = -1; cambioFila <= 1; cambioFila++) {
+              for (int cambioColumna = -1; cambioColumna <= 1; cambioColumna++) {
+                if (cambioFila != 0 || cambioColumna != 0) {
+                  destapaCasella(tablero, posicionMinas, posX + cambioFila, posY + cambioColumna, false, false, azar);
+                }
+              }
+            }
+          }
+        } else {
+          habiaMina = destapaCasella(tablero, posicionMinas, posX, posY, esPrimeraJugada, true, azar);
+        }
+
+        esPrimeraJugada = false;
 
       if (habiaMina) {
         print('Te has topado con una mina, gg');
@@ -137,6 +169,9 @@ void main() {
 
   }
 
+  printarTableroCheat(tablero, posicionMinas);
+  print('Número de tirades: $tirades');
+
 }
 
   void printarTablero(List<List<String>> tablero, int cantidadFlags) {
@@ -156,21 +191,22 @@ void main() {
   }
 
   void printarTableroCheat(List<List<String>> tablero, List<List<bool>> posicionMinas) {
-      String fila = "";
       List<String> letras = ['A','B','C','D','E','F'];
 
-      print(" 0123456789");
+      print(" 0123456789      0123456789");
 
       for (int i = 0; i < 6; i++) {
+        String fila = "";
+        String filaTrampas = "";
         for (int j = 0; j < 10; j++) {
+          fila += tablero[i][j];
           if (posicionMinas[i][j] == true) {
-            fila += "*";
+            filaTrampas += "*";
           } else {
-            fila += tablero[i][j];
+            filaTrampas += tablero[i][j];
           }
         }
-        print(letras[i] + fila);
-        fila = "";
+        print(letras[i] + fila + "     " + letras[i] + filaTrampas);
       }
   }
 
@@ -300,5 +336,6 @@ bool destapaCasella(
 
   return false; // Esta jugada no explotó.
 }
+
 
 
