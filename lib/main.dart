@@ -57,38 +57,72 @@ void main() {
     }
 
     String orden = comanda.trim().toUpperCase();
-    
-    int posX = 'ABCDEF'.indexOf(orden[0]);
-    int posY = int.parse(orden[1]);
 
-    if (orden.substring(2).trim() == "FLAG" && tablero[posX][posY] == "·") {
-      tablero[posX][posY] = "#";
-      posicionFlags[posX][posY] = true;
-      cantidadFlags -= 1;
-    } else if (orden.substring(2).trim() == "FLAG" && tablero[posX][posY] == "#") {
-      tablero[posX][posY] = "·";
-      posicionFlags[posX][posY] = false;
-      cantidadFlags += 1;
-    } else if (orden.trim() == "HELP") {
+    if (orden == "HELP" || orden == "AJUDA") {
       print("INSTRUCCIONES DE JUEGO\n[A0] -> Una letra y un numero para destapar una casilla\n[A0 flag] -> Si le añades flag, pones una bandera en la posicion seleccionada");
-    } else if (orden.trim() == "CHEAT") {
-
-    } else {
-        bool habiaMina = destapaCasella(tablero, posicionMinas, posX, posY, esPrimeraJugada, true, azar);
-        esPrimeraJugada = false;
-
-        if (habiaMina) {
-          print("Te has topado con una mina, gg");
-          gameEnded = true;
-        }
+      continue;
+    } else if (orden == "CHEAT" || orden == "TRAMPES") {
+      printarTableroCheat(tablero, posicionMinas);
+      continue;
     }
+
+    List<String> partes = orden.split(RegExp(r'\s+'));
+
+    if (partes.length > 2 || partes[0].length != 2) {
+      stdout.writeln('Comanda no vàlida. Fes servir A0 o A0 flag.');
+      continue;
+    }
+
+    String coordenada = partes[0];
+    String accion = partes.length == 2 ? partes[1] : '';
+
+    if (accion.isNotEmpty && accion != 'FLAG' && accion != 'BANDERA') {
+      stdout.writeln('Acció no vàlida. Fes servir FLAG o BANDERA.');
+      continue;
+    }
+
+    const String letrasFila = 'ABCDEF'; // como final en java, una constante
+    const String numerosColumna = '0123456789';
+
+    if (!letrasFila.contains(coordenada[0]) ||
+        !numerosColumna.contains(coordenada[1])) {
+      stdout.writeln('Posició no vàlida. Fes servir una fila A-F i una columna 0-9.');
+      continue;
+    }
+
+    int posX = letrasFila.indexOf(coordenada[0]);
+    int posY = int.parse(coordenada[1]);
+
+    if (accion == 'FLAG' || accion == 'BANDERA') {
+      if (tablero[posX][posY] == '·') {
+        tablero[posX][posY] = '#';
+        posicionFlags[posX][posY] = true;
+        cantidadFlags--;
+      } else if (tablero[posX][posY] == '#') {
+        tablero[posX][posY] = '·';
+        posicionFlags[posX][posY] = false;
+        cantidadFlags++;
+      } else {
+        stdout.writeln('No pots posar una bandera en una casella descoberta.');
+      }
+    } else {
+      bool habiaMina = destapaCasella(tablero, posicionMinas, posX, posY, esPrimeraJugada, true, azar,);
+      esPrimeraJugada = false;
+
+      if (habiaMina) {
+        print('Te has topado con una mina, gg');
+        gameEnded = true;
+      }
+    }
+
+
 
     if (cantidadFlags == 0) {
       int flagsCorrectas = 0;
       for (int i = 0; i < 6; i++) {
         for (int j = 0; j < 10; j++) {
-          if (posicionMinas[i][j] == posicionFlags[i][j]) {
-            flagsCorrectas += 1;
+          if (posicionMinas[i][j] && posicionFlags[i][j]) {
+            flagsCorrectas++;
           }
         }
       }
@@ -130,9 +164,10 @@ void main() {
       for (int i = 0; i < 6; i++) {
         for (int j = 0; j < 10; j++) {
           if (posicionMinas[i][j] == true) {
-            // ESTABA POR AQUI 
+            fila += "*";
+          } else {
+            fila += tablero[i][j];
           }
-          fila += tablero[i][j];
         }
         print(letras[i] + fila);
         fila = "";
@@ -141,7 +176,6 @@ void main() {
 
 
   void colocarMinaCuadrante(List<List<bool>> posicionMinas, int filaInicio, int columnaInicio, Random azar) {
-      final azar = Random(); 
       int minasColocadas = 0;
 
       while (minasColocadas < 2) {
@@ -266,3 +300,5 @@ bool destapaCasella(
 
   return false; // Esta jugada no explotó.
 }
+
+
